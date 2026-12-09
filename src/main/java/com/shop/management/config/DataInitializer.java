@@ -2,8 +2,10 @@ package com.shop.management.config;
 
 import com.shop.management.model.AppUser;
 import com.shop.management.model.Product;
+import com.shop.management.model.Supplier;
 import com.shop.management.repository.AppUserRepository;
 import com.shop.management.repository.ProductRepository;
+import com.shop.management.repository.SupplierRepository;
 import com.shop.management.service.SaleService;
 import com.shop.management.service.StockInService;
 import org.springframework.boot.CommandLineRunner;
@@ -18,17 +20,20 @@ public class DataInitializer implements CommandLineRunner {
 
     private final ProductRepository productRepository;
     private final AppUserRepository appUserRepository;
+    private final SupplierRepository supplierRepository;
     private final PasswordEncoder passwordEncoder;
     private final StockInService stockInService;
     private final SaleService saleService;
 
     public DataInitializer(ProductRepository productRepository,
                            AppUserRepository appUserRepository,
+                           SupplierRepository supplierRepository,
                            PasswordEncoder passwordEncoder,
                            StockInService stockInService,
                            SaleService saleService) {
         this.productRepository = productRepository;
         this.appUserRepository = appUserRepository;
+        this.supplierRepository = supplierRepository;
         this.passwordEncoder = passwordEncoder;
         this.stockInService = stockInService;
         this.saleService = saleService;
@@ -39,6 +44,11 @@ public class DataInitializer implements CommandLineRunner {
         if (appUserRepository.count() == 0) {
             createUser("admin", "admin123", "Shop Admin", "ADMIN");
             createUser("cashier", "cashier123", "Counter Cashier", "CASHIER");
+        }
+
+        if (supplierRepository.count() == 0) {
+            createSupplier("TechDistributors Ltd", "+1-555-0142", "orders@techdist.example", "42 Market Street", "Electronics supplier");
+            createSupplier("PaperCo Wholesale", "+1-555-0198", "sales@paperco.example", "18 Industrial Ave", "Stationery & office supplies");
         }
 
         if (productRepository.count() > 0) {
@@ -84,5 +94,15 @@ public class DataInitializer implements CommandLineRunner {
         user.setRole(role);
         user.setEnabled(true);
         appUserRepository.save(user);
+    }
+
+    private void createSupplier(String name, String phone, String email, String address, String notes) {
+        Supplier s = new Supplier();
+        s.setName(name);
+        s.setPhone(phone);
+        s.setEmail(email);
+        s.setAddress(address);
+        s.setNotes(notes);
+        supplierRepository.save(s);
     }
 }

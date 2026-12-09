@@ -30,6 +30,7 @@
                         <th>Invoice #</th>
                         <th>Date</th>
                         <th>Customer</th>
+                        <th>Status</th>
                         <th class="text-end">Subtotal</th>
                         <th class="text-end">Discount</th>
                         <th class="text-end">Tax</th>
@@ -40,21 +41,24 @@
                     </thead>
                     <tbody>
                     <tr th:if="${#lists.isEmpty(sales)}">
-                        <td colspan="9" class="text-center py-4 text-muted">No sales recorded yet.</td>
+                        <td colspan="10" class="text-center py-4 text-muted">No sales recorded yet.</td>
                     </tr>
-                    <tr th:each="s : ${sales}">
+                    <tr th:each="s : ${sales}" th:classappend="${s.returned} ? 'table-secondary text-muted'">
                         <td><code class="fw-bold" th:text="${s.invoiceNumber}"></code></td>
                         <td th:text="${#temporals.format(s.saleDate, 'dd MMM yyyy HH:mm')}"></td>
                         <td th:text="${s.customerName}"></td>
+                        <td>
+                            <span class="badge" th:classappend="${s.returned} ? 'bg-danger' : 'bg-success'"
+                                  th:text="${s.status}"></span>
+                        </td>
                         <td class="text-end" th:text="'$' + ${#numbers.formatDecimal(s.subtotal, 1, 2)}"></td>
                         <td class="text-end text-muted" th:text="'-$' + ${#numbers.formatDecimal(s.discountAmount, 1, 2)}"></td>
                         <td class="text-end text-muted" th:text="'+$' + ${#numbers.formatDecimal(s.taxAmount, 1, 2)}"></td>
                         <td class="text-end fw-bold" th:text="'$' + ${#numbers.formatDecimal(s.totalAmount, 1, 2)}"></td>
                         <td class="text-end text-success fw-semibold" th:text="'+$' + ${#numbers.formatDecimal(s.totalProfit, 1, 2)}"></td>
                         <td class="text-end">
-                            <a th:href="@{/sales/{id}(id=${s.id})}" class="btn btn-sm btn-outline-primary">
-                                <i class="bi bi-printer me-1"></i>Invoice
-                            </a>
+                            <a th:href="@{/sales/{id}(id=${s.id})}" class="btn btn-sm btn-outline-primary">Invoice</a>
+                            <a th:href="@{/sales/{id}/pdf(id=${s.id})}" class="btn btn-sm btn-outline-dark">PDF</a>
                         </td>
                     </tr>
                     </tbody>

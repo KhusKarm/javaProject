@@ -2,6 +2,7 @@ package com.shop.management.controller;
 
 import com.shop.management.service.ProductService;
 import com.shop.management.service.StockInService;
+import com.shop.management.service.SupplierService;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.*;
@@ -15,16 +16,21 @@ public class StockInController {
 
     private final StockInService stockInService;
     private final ProductService productService;
+    private final SupplierService supplierService;
 
-    public StockInController(StockInService stockInService, ProductService productService) {
+    public StockInController(StockInService stockInService,
+                             ProductService productService,
+                             SupplierService supplierService) {
         this.stockInService = stockInService;
         this.productService = productService;
+        this.supplierService = supplierService;
     }
 
     @GetMapping
     public String listStockIn(Model model) {
         model.addAttribute("activePage", "stock-in");
         model.addAttribute("products", productService.findAll(null));
+        model.addAttribute("suppliers", supplierService.findAll());
         model.addAttribute("stockIns", stockInService.findAll());
         model.addAttribute("totalPurchaseSpend", stockInService.getTotalPurchaseSpend());
         return "stock-in/list";

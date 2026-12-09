@@ -49,7 +49,11 @@
                     </div>
                     <div class="mb-3">
                         <label class="form-label fw-semibold">Supplier Name</label>
-                        <input type="text" name="supplierName" class="form-control" placeholder="e.g. TechDistributors Ltd" required>
+                        <input type="text" name="supplierName" list="supplierOptions" class="form-control"
+                               placeholder="Select or type supplier" required>
+                        <datalist id="supplierOptions">
+                            <option th:each="sup : ${suppliers}" th:value="${sup.name}"></option>
+                        </datalist>
                     </div>
                     <div class="mb-3">
                         <label class="form-label fw-semibold">Notes (Optional)</label>

@@ -20,7 +20,8 @@ public class SecurityConfig {
         http
             .authorizeHttpRequests(auth -> auth
                 .requestMatchers("/login", "/css/**", "/js/**", "/h2-console/**").permitAll()
-                .requestMatchers("/products/new", "/products/save", "/products/*/edit", "/products/*/delete", "/stock-in/**").hasRole("ADMIN")
+                .requestMatchers("/products/new", "/products/save", "/products/*/edit", "/products/*/delete",
+                        "/stock-in/**", "/users/**", "/suppliers/**", "/reports/**", "/sales/*/return").hasRole("ADMIN")
                 .requestMatchers("/", "/products", "/sales/**").hasAnyRole("ADMIN", "CASHIER")
                 .anyRequest().authenticated()
             )

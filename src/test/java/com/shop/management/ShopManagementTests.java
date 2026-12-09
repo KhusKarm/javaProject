@@ -2,9 +2,8 @@ package com.shop.management;
 
 import com.shop.management.model.Product;
 import com.shop.management.model.Sale;
-import com.shop.management.service.ProductService;
-import com.shop.management.service.SaleService;
-import com.shop.management.service.StockInService;
+import com.shop.management.model.Supplier;
+import com.shop.management.service.*;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -27,6 +26,18 @@ class ShopManagementTests {
 
     @Autowired
     private SaleService saleService;
+
+    @Autowired
+    private PdfInvoiceService pdfInvoiceService;
+
+    @Autowired
+    private ReportService reportService;
+
+    @Autowired
+    private SupplierService supplierService;
+
+    @Autowired
+    private UserService userService;
 
     @Test
     void stockInAndSaleCalculationsWorkCorrectly() {
@@ -80,5 +91,41 @@ class ShopManagementTests {
         assertThrows(IllegalStateException.class, () ->
                 saleService.createSale("Buyer", BigDecimal.ZERO, BigDecimal.ZERO,
                         List.of(saved.getId()), List.of(5)));
+    }
+
+    @Test
+    void returnSalePdfReportSupplierAndUserWork() {
+        Product p = new Product();
+        p.setSku("TEST-902");
+        p.setName("Returnable Item");
+        p.setCategory("Test");
+        p.setCostPrice(new BigDecimal("10.00"));
+        p.setSellingPrice(new BigDecimal("15.00"));
+        p.setStockQuantity(10);
+        p.setMinStockLevel(2);
+        Product saved = productService.save(p);
+
+        Sale sale = saleService.createSale("Walk-in", BigDecimal.ZERO, BigDecimal.ZERO,
+                List.of(saved.getId()), List.of(4));
+        assertEquals(6, productService.findById(saved.getId()).getStockQuantity());
+
+        byte[] pdf = pdfInvoiceService.generateInvoicePdf(sale);
+        assertTrue(pdf.length > 100);
+        assertEquals('%', (char) pdf[0]);
+        assertEquals('P', (char) pdf[1]);
+
+        Sale returned = saleService.returnSale(sale.getId());
+        assertTrue(returned.isReturned());
+        assertEquals(10, productService.findById(saved.getId()).getStockQuantity());
+
+        var report = reportService.generateReport(null, null);
+        assertNotNull(reportService.toCsv(report));
+
+        Supplier sup = new Supplier();
+        sup.setName("Unit Test Supplier");
+        assertNotNull(supplierService.save(sup).getId());
+
+        var user = userService.createUser("cashier2", "pass1234", "Second Cashier", "CASHIER");
+        assertEquals("CASHIER", user.getRole());
     }
 }

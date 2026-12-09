@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html xmlns:th="http://www.thymeleaf.org">
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
 <head th:replace="~{fragments/layout :: head('Invoice ' + ${sale.invoiceNumber})}"></head>
 <body>
 <nav th:replace="~{fragments/layout :: navbar}"></nav>
@@ -11,9 +11,21 @@
         <a th:href="@{/sales}" class="btn btn-outline-secondary">
             <i class="bi bi-arrow-left me-1"></i>Back to Sales
         </a>
-        <button onclick="window.print()" class="btn btn-dark">
-            <i class="bi bi-printer me-1"></i>Print Invoice
-        </button>
+        <div class="d-flex gap-2">
+            <form th:if="${!sale.returned}" sec:authorize="hasRole('ADMIN')"
+                  th:action="@{/sales/{id}/return(id=${sale.id})}" method="post"
+                  onsubmit="return confirm('Return this invoice and restore stock?');">
+                <button type="submit" class="btn btn-outline-danger">
+                    <i class="bi bi-arrow-counterclockwise me-1"></i>Return / Void
+                </button>
+            </form>
+            <a th:href="@{/sales/{id}/pdf(id=${sale.id})}" class="btn btn-outline-primary">
+                <i class="bi bi-file-earmark-pdf me-1"></i>Download PDF
+            </a>
+            <button onclick="window.print()" class="btn btn-dark">
+                <i class="bi bi-printer me-1"></i>Print Invoice
+            </button>
+        </div>
     </div>
 
     <div class="card p-4 p-md-5">
@@ -24,6 +36,8 @@
             </div>
             <div class="text-end">
                 <h5 class="fw-bold mb-1" th:text="${sale.invoiceNumber}"></h5>
+                <span class="badge mb-1" th:classappend="${sale.returned} ? 'bg-danger' : 'bg-success'"
+                      th:text="${sale.status}"></span>
                 <div class="text-muted small" th:text="${#temporals.format(sale.saleDate, 'dd MMM yyyy, HH:mm')}"></div>
             </div>
         </div>

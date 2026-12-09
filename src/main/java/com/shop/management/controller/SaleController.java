@@ -1,8 +1,12 @@
 package com.shop.management.controller;
 
 import com.shop.management.model.Sale;
+import com.shop.management.service.PdfInvoiceService;
 import com.shop.management.service.ProductService;
 import com.shop.management.service.SaleService;
+import org.springframework.http.HttpHeaders;
+import org.springframework.http.MediaType;
+import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.*;
@@ -17,10 +21,14 @@ public class SaleController {
 
     private final SaleService saleService;
     private final ProductService productService;
+    private final PdfInvoiceService pdfInvoiceService;
 
-    public SaleController(SaleService saleService, ProductService productService) {
+    public SaleController(SaleService saleService,
+                          ProductService productService,
+                          PdfInvoiceService pdfInvoiceService) {
         this.saleService = saleService;
         this.productService = productService;
+        this.pdfInvoiceService = pdfInvoiceService;
     }
 
     @GetMapping
@@ -67,5 +75,27 @@ public class SaleController {
             redirectAttributes.addFlashAttribute("errorMessage", ex.getMessage());
             return "redirect:/sales";
         }
+    }
+
+    @GetMapping("/{id}/pdf")
+    public ResponseEntity<byte[]> downloadInvoicePdf(@PathVariable Long id) {
+        Sale sale = saleService.findById(id);
+        byte[] pdfBytes = pdfInvoiceService.generateInvoicePdf(sale);
+        return ResponseEntity.ok()
+                .header(HttpHeaders.CONTENT_DISPOSITION, "attachment; filename=\"" + sale.getInvoiceNumber() + ".pdf\"")
+                .contentType(MediaType.APPLICATION_PDF)
+                .body(pdfBytes);
+    }
+
+    @PostMapping("/{id}/return")
+    public String returnSale(@PathVariable Long id, RedirectAttributes redirectAttributes) {
+        try {
+            Sale returned = saleService.returnSale(id);
+            redirectAttributes.addFlashAttribute("successMessage",
+                    "Invoice " + returned.getInvoiceNumber() + " marked as RETURNED and stock restored.");
+        } catch (IllegalArgumentException | IllegalStateException ex) {
+            redirectAttributes.addFlashAttribute("errorMessage", ex.getMessage());
+        }
+        return "redirect:/sales/" + id;
     }
 }

@@ -47,8 +47,17 @@ public class Sale {
     @Column(nullable = false, precision = 12, scale = 2)
     private BigDecimal totalProfit = BigDecimal.ZERO;
 
+    @Column(length = 20)
+    private String status = "COMPLETED";
+
+    private LocalDateTime returnedAt;
+
     @OneToMany(mappedBy = "sale", cascade = CascadeType.ALL, orphanRemoval = true, fetch = FetchType.EAGER)
     private List<SaleItem> items = new ArrayList<>();
+
+    public boolean isReturned() {
+        return "RETURNED".equalsIgnoreCase(status);
+    }
 
     public void addItem(SaleItem item) {
         items.add(item);
@@ -91,6 +100,12 @@ public class Sale {
 
     public BigDecimal getTotalProfit() { return totalProfit; }
     public void setTotalProfit(BigDecimal totalProfit) { this.totalProfit = totalProfit; }
+
+    public String getStatus() { return status != null ? status : "COMPLETED"; }
+    public void setStatus(String status) { this.status = status; }
+
+    public LocalDateTime getReturnedAt() { return returnedAt; }
+    public void setReturnedAt(LocalDateTime returnedAt) { this.returnedAt = returnedAt; }
 
     public List<SaleItem> getItems() { return items; }
     public void setItems(List<SaleItem> items) { this.items = items; }

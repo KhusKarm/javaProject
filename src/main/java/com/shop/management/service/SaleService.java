@@ -129,14 +129,32 @@ public class SaleService {
         return saleRepository.save(sale);
     }
 
+    @Transactional
+    public Sale returnSale(Long id) {
+        Sale sale = findById(id);
+        if (sale.isReturned()) {
+            throw new IllegalStateException("Invoice " + sale.getInvoiceNumber() + " has already been returned.");
+        }
+        for (SaleItem item : sale.getItems()) {
+            Product product = item.getProduct();
+            product.setStockQuantity(product.getStockQuantity() + item.getQuantity());
+            productRepository.save(product);
+        }
+        sale.setStatus("RETURNED");
+        sale.setReturnedAt(LocalDateTime.now());
+        return saleRepository.save(sale);
+    }
+
     public BigDecimal getTotalRevenue() {
         return saleRepository.findAll().stream()
+                .filter(s -> !s.isReturned())
                 .map(Sale::getTotalAmount)
                 .reduce(BigDecimal.ZERO, BigDecimal::add);
     }
 
     public BigDecimal getTotalProfit() {
         return saleRepository.findAll().stream()
+                .filter(s -> !s.isReturned())
                 .map(Sale::getTotalProfit)
                 .reduce(BigDecimal.ZERO, BigDecimal::add);
     }
@@ -145,6 +163,7 @@ public class SaleService {
         LocalDateTime start = LocalDate.now().atStartOfDay();
         LocalDateTime end = start.plusDays(1);
         return saleRepository.findBySaleDateBetweenOrderBySaleDateDesc(start, end).stream()
+                .filter(s -> !s.isReturned())
                 .map(Sale::getTotalAmount)
                 .reduce(BigDecimal.ZERO, BigDecimal::add);
     }
