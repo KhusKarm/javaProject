@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html xmlns:th="http://www.thymeleaf.org">
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
 <head th:replace="~{fragments/layout :: head('Products')}"></head>
 <body>
 <nav th:replace="~{fragments/layout :: navbar}"></nav>
@@ -16,7 +16,7 @@
                 Total Retail Value: <strong th:text="'$' + ${#numbers.formatDecimal(totalRetailValue, 1, 'COMMA', 2, 'POINT')}"></strong>
             </p>
         </div>
-        <a th:href="@{/products/new}" class="btn btn-primary">
+        <a th:href="@{/products/new}" class="btn btn-primary" sec:authorize="hasRole('ADMIN')">
             <i class="bi bi-plus-lg me-1"></i>Add Product
         </a>
     </div>
@@ -49,7 +49,7 @@
                         <th class="text-end">Unit Margin</th>
                         <th class="text-end">Stock</th>
                         <th class="text-end">Stock Value</th>
-                        <th class="text-end">Actions</th>
+                        <th class="text-end" sec:authorize="hasRole('ADMIN')">Actions</th>
                     </tr>
                     </thead>
                     <tbody>
@@ -68,7 +68,7 @@
                             <span th:unless="${p.lowStock}" class="badge bg-success" th:text="${p.stockQuantity}"></span>
                         </td>
                         <td class="text-end" th:text="'$' + ${#numbers.formatDecimal(p.inventoryRetailValue, 1, 2)}"></td>
-                        <td class="text-end">
+                        <td class="text-end" sec:authorize="hasRole('ADMIN')">
                             <a th:href="@{/products/{id}/edit(id=${p.id})}" class="btn btn-sm btn-outline-primary">Edit</a>
                             <form th:action="@{/products/{id}/delete(id=${p.id})}" method="post" class="d-inline"
                                   onsubmit="return confirm('Delete this product?');">

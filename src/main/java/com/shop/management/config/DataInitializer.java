@@ -1,10 +1,13 @@
 package com.shop.management.config;
 
+import com.shop.management.model.AppUser;
 import com.shop.management.model.Product;
+import com.shop.management.repository.AppUserRepository;
 import com.shop.management.repository.ProductRepository;
 import com.shop.management.service.SaleService;
 import com.shop.management.service.StockInService;
 import org.springframework.boot.CommandLineRunner;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Component;
 
 import java.math.BigDecimal;
@@ -14,19 +17,30 @@ import java.util.List;
 public class DataInitializer implements CommandLineRunner {
 
     private final ProductRepository productRepository;
+    private final AppUserRepository appUserRepository;
+    private final PasswordEncoder passwordEncoder;
     private final StockInService stockInService;
     private final SaleService saleService;
 
     public DataInitializer(ProductRepository productRepository,
+                           AppUserRepository appUserRepository,
+                           PasswordEncoder passwordEncoder,
                            StockInService stockInService,
                            SaleService saleService) {
         this.productRepository = productRepository;
+        this.appUserRepository = appUserRepository;
+        this.passwordEncoder = passwordEncoder;
         this.stockInService = stockInService;
         this.saleService = saleService;
     }
 
     @Override
     public void run(String... args) {
+        if (appUserRepository.count() == 0) {
+            createUser("admin", "admin123", "Shop Admin", "ADMIN");
+            createUser("cashier", "cashier123", "Counter Cashier", "CASHIER");
+        }
+
         if (productRepository.count() > 0) {
             return;
         }
@@ -60,5 +74,15 @@ public class DataInitializer implements CommandLineRunner {
         p.setStockQuantity(stock);
         p.setMinStockLevel(minStock);
         return productRepository.save(p);
+    }
+
+    private void createUser(String username, String rawPassword, String fullName, String role) {
+        AppUser user = new AppUser();
+        user.setUsername(username);
+        user.setPassword(passwordEncoder.encode(rawPassword));
+        user.setFullName(fullName);
+        user.setRole(role);
+        user.setEnabled(true);
+        appUserRepository.save(user);
     }
 }

@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html xmlns:th="http://www.thymeleaf.org">
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
 <head th:fragment="head(title)">
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -41,7 +41,7 @@
                         <i class="bi bi-box-seam me-1"></i>Products
                     </a>
                 </li>
-                <li class="nav-item">
+                <li class="nav-item" sec:authorize="hasRole('ADMIN')">
                     <a class="nav-link" th:classappend="${activePage == 'stock-in'} ? 'active fw-semibold'" th:href="@{/stock-in}">
                         <i class="bi bi-box-arrow-in-down me-1"></i>Stock In
                     </a>
@@ -52,9 +52,19 @@
                     </a>
                 </li>
             </ul>
-            <a class="btn btn-warning btn-sm fw-semibold" th:href="@{/sales/new}">
-                <i class="bi bi-cart-plus me-1"></i>New Sale / Bill
-            </a>
+            <div class="d-flex align-items-center gap-2">
+                <a class="btn btn-warning btn-sm fw-semibold" th:href="@{/sales/new}">
+                    <i class="bi bi-cart-plus me-1"></i>New Sale / Bill
+                </a>
+                <span class="text-light small ms-2" sec:authorize="isAuthenticated()">
+                    <i class="bi bi-person-circle me-1"></i><span sec:authentication="name"></span>
+                </span>
+                <form th:action="@{/logout}" method="post" class="d-inline" sec:authorize="isAuthenticated()">
+                    <button type="submit" class="btn btn-outline-light btn-sm">
+                        <i class="bi bi-box-arrow-right"></i> Logout
+                    </button>
+                </form>
+            </div>
         </div>
     </div>
 </nav>
