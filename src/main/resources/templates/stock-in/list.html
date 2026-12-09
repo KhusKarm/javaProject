@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Stock In')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+
+<div class="container pb-5">
+    <div th:replace="~{fragments/layout :: alerts}"></div>
+
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h2 class="fw-bold mb-0">Stock In (Incoming Inventory)</h2>
+            <p class="text-muted mb-0">
+                Total Purchase Spend: <strong th:text="'$' + ${#numbers.formatDecimal(totalPurchaseSpend, 1, 'COMMA', 2, 'POINT')}"></strong>
+            </p>
+        </div>
+    </div>
+
+    <div class="row g-4">
+        <!-- Record Stock In Form -->
+        <div class="col-lg-4">
+            <div class="card p-4">
+                <h5 class="fw-bold mb-3"><i class="bi bi-box-arrow-in-down text-primary me-2"></i>Record Incoming Stock</h5>
+                <form th:action="@{/stock-in/add}" method="post">
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold">Product</label>
+                        <select name="productId" id="stockProductSelect" class="form-select" required onchange="fillDefaultCost()">
+                            <option value="">-- Select Product --</option>
+                            <option th:each="p : ${products}"
+                                    th:value="${p.id}"
+                                    th:data-cost="${p.costPrice}"
+                                    th:text="${p.name + ' (' + p.sku + ') - Stock: ' + p.stockQuantity}">
+                            </option>
+                        </select>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold">Quantity Added</label>
+                        <input type="number" name="quantityAdded" class="form-control" min="1" value="1" required>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold">Unit Cost ($)</label>
+                        <input type="number" step="0.01" min="0" name="unitCost" id="unitCostInput" class="form-control" required>
+                    </div>
+                    <div class="form-check mb-3">
+                        <input class="form-check-input" type="checkbox" name="updateProductCost" value="true" id="updateCostCheck">
+                        <label class="form-check-label small" for="updateCostCheck">
+                            Update product's default cost price with this unit cost
+                        </label>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold">Supplier Name</label>
+                        <input type="text" name="supplierName" class="form-control" placeholder="e.g. TechDistributors Ltd" required>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold">Notes (Optional)</label>
+                        <input type="text" name="notes" class="form-control" placeholder="Batch / PO reference">
+                    </div>
+                    <div class="d-grid">
+                        <button type="submit" class="btn btn-primary">Add to Inventory</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <!-- Stock In History -->
+        <div class="col-lg-8">
+            <div class="card">
+                <div class="card-header bg-white py-3">
+                    <h5 class="mb-0 fw-bold">Incoming Stock History</h5>
+                </div>
+                <div class="card-body p-0">
+                    <div class="table-responsive">
+                        <table class="table table-hover align-middle mb-0">
+                            <thead class="table-light">
+                            <tr>
+                                <th>Date</th>
+                                <th>Product</th>
+                                <th>Supplier</th>
+                                <th class="text-end">Qty</th>
+                                <th class="text-end">Unit Cost</th>
+                                <th class="text-end">Total Cost</th>
+                            </tr>
+                            </thead>
+                            <tbody>
+                            <tr th:if="${#lists.isEmpty(stockIns)}">
+                                <td colspan="6" class="text-center py-4 text-muted">No stock-in records yet.</td>
+                            </tr>
+                            <tr th:each="si : ${stockIns}">
+                                <td>
+                                    <div th:text="${#temporals.format(si.receivedAt, 'dd MMM yyyy')}"></div>
+                                    <small class="text-muted" th:text="${#temporals.format(si.receivedAt, 'HH:mm')}"></small>
+                                </td>
+                                <td>
+                                    <div class="fw-semibold" th:text="${si.product.name}"></div>
+                                    <small class="text-muted" th:text="${si.notes}"></small>
+                                </td>
+                                <td th:text="${si.supplierName}"></td>
+                                <td class="text-end"><span class="badge bg-success" th:text="'+' + ${si.quantityAdded}"></span></td>
+                                <td class="text-end" th:text="'$' + ${#numbers.formatDecimal(si.unitCost, 1, 2)}"></td>
+                                <td class="text-end fw-semibold" th:text="'$' + ${#numbers.formatDecimal(si.totalCost, 1, 2)}"></td>
+                            </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    function fillDefaultCost() {
+        const select = document.getElementById('stockProductSelect');
+        const selectedOption = select.options[select.selectedIndex];
+        const cost = selectedOption.getAttribute('data-cost');
+        if (cost !== null) {
+            document.getElementById('unitCostInput').value = cost;
+        }
+    }
+</script>
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body>
+</html>

@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Sales History')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+
+<div class="container pb-5">
+    <div th:replace="~{fragments/layout :: alerts}"></div>
+
+    <div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-2">
+        <div>
+            <h2 class="fw-bold mb-0">Sales &amp; Billing History</h2>
+            <p class="text-muted mb-0">
+                Total Revenue: <strong th:text="'$' + ${#numbers.formatDecimal(totalRevenue, 1, 'COMMA', 2, 'POINT')}"></strong>
+                &bull;
+                Total Net Profit: <strong class="text-success" th:text="'$' + ${#numbers.formatDecimal(totalProfit, 1, 'COMMA', 2, 'POINT')}"></strong>
+            </p>
+        </div>
+        <a th:href="@{/sales/new}" class="btn btn-primary">
+            <i class="bi bi-cart-plus me-1"></i>New Sale / Bill
+        </a>
+    </div>
+
+    <div class="card">
+        <div class="card-body p-0">
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0">
+                    <thead class="table-light">
+                    <tr>
+                        <th>Invoice #</th>
+                        <th>Date</th>
+                        <th>Customer</th>
+                        <th class="text-end">Subtotal</th>
+                        <th class="text-end">Discount</th>
+                        <th class="text-end">Tax</th>
+                        <th class="text-end">Total</th>
+                        <th class="text-end">Profit</th>
+                        <th class="text-end">Action</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    <tr th:if="${#lists.isEmpty(sales)}">
+                        <td colspan="9" class="text-center py-4 text-muted">No sales recorded yet.</td>
+                    </tr>
+                    <tr th:each="s : ${sales}">
+                        <td><code class="fw-bold" th:text="${s.invoiceNumber}"></code></td>
+                        <td th:text="${#temporals.format(s.saleDate, 'dd MMM yyyy HH:mm')}"></td>
+                        <td th:text="${s.customerName}"></td>
+                        <td class="text-end" th:text="'$' + ${#numbers.formatDecimal(s.subtotal, 1, 2)}"></td>
+                        <td class="text-end text-muted" th:text="'-$' + ${#numbers.formatDecimal(s.discountAmount, 1, 2)}"></td>
+                        <td class="text-end text-muted" th:text="'+$' + ${#numbers.formatDecimal(s.taxAmount, 1, 2)}"></td>
+                        <td class="text-end fw-bold" th:text="'$' + ${#numbers.formatDecimal(s.totalAmount, 1, 2)}"></td>
+                        <td class="text-end text-success fw-semibold" th:text="'+$' + ${#numbers.formatDecimal(s.totalProfit, 1, 2)}"></td>
+                        <td class="text-end">
+                            <a th:href="@{/sales/{id}(id=${s.id})}" class="btn btn-sm btn-outline-primary">
+                                <i class="bi bi-printer me-1"></i>Invoice
+                            </a>
+                        </td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body>
+</html>
